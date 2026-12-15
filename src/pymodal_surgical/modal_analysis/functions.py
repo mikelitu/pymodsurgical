@@ -9,6 +9,16 @@ device = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("
 model = optical_flow.load_flow_model(device)
 
 
+def _batch_ranges(total: int, batch_size: int) -> list[tuple[int, int]]:
+    """
+    Split ``range(total)`` into consecutive (start, end) chunks of at most
+    ``batch_size`` elements. The last chunk may be smaller.
+    """
+    if batch_size <= 0:
+        raise ValueError(f"batch_size must be positive, got {batch_size}")
+    return [(start, min(start + batch_size, total)) for start in range(0, total, batch_size)]
+
+
 def calculate_mode_shapes(
     frames: list[np.ndarray], 
     K: int,
@@ -39,20 +49,16 @@ def calculate_mode_shapes(
     preprocess_frames = [optical_flow.preprocess_for_raft(frame) for frame in frames]
     preprocess_frames = torch.stack(preprocess_frames)
 
-    B = preprocess_frames.shape[0]
-    flows = torch.zeros((B - 1, 2, preprocess_frames.shape[2], preprocess_frames.shape[3]))
-
     reference_frames = preprocess_frames[:-1]
     target_frames = preprocess_frames[1:]
 
-    if B > batch_size:
-        number_of_batches = B // batch_size
-        for i in range(number_of_batches):
-            start = i * batch_size
-            end = (i + 1) * batch_size
-            flows[start:end] = optical_flow.estimate_flow(model, reference_frames[start:end].to(device), target_frames[start:end].to(device)).squeeze(0).detach().cpu()
-    else:
-        flows = optical_flow.estimate_flow(model, reference_frames.to(device), target_frames.to(device)).squeeze(0)
+    # There are B - 1 flows (one per consecutive pair). Iterate over all of them,
+    # including the last partial batch.
+    num_flows = reference_frames.shape[0]
+    flows = torch.zeros((num_flows, 2, preprocess_frames.shape[2], preprocess_frames.shape[3]))
+
+    for start, end in _batch_ranges(num_flows, batch_size):
+        flows[start:end] = optical_flow.estimate_flow(model, reference_frames[start:end].to(device), target_frames[start:end].to(device)).detach().cpu()
 
     if filter_config is not None:
         if filter_config["enabled"]:
@@ -60,7 +66,7 @@ def calculate_mode_shapes(
             flows = filtering(target_frames, flows)
 
     if save_flow_video:
-        video_writer = VideoWriter("flows.mp4", {"video_type": "mono", "fps": 30})
+        video_writer = VideoWriter({"video_path": "flows.mp4", "video_type": "mono", "fps": 30})
         video_writer(flows)
 
     if depth_maps is not None:

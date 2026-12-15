@@ -1,5 +1,5 @@
 {
-    "mode_shapes_config": {
+    "mode_shape_config": {
         "video_path": "data/videos/heart_beating.avi",
         "fps": 24,
         "video_type": "mono",
@@ -21,10 +21,9 @@
     "force_estimation_config": {
         "video_path": "data/videos/heart_beating.avi",
         "fps": 24,
-        "video_type": "stereo",
+        "video_type": "mono",
         "start": 0,
         "end": 200,
-        "mode": "simple",
-        "save_force": "results/"
+        "mode": "simple"
     }
 }

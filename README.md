@@ -32,7 +32,7 @@ The package can be used for the following applications:
 
 4. **Video synthesis**: The package provides the possibility to synthesize videos given a command of an interaction. The user can determine the duration, intensity and direction of the contact. 
 
-For more information refer to [documentation](src\pymodal_surgical\apps\README.md).
+For more information refer to [documentation](src/pymodal_surgical/apps/README.md).
 
 
 Examples
