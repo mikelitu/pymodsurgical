@@ -1,6 +1,7 @@
 from pymodal_surgical.apps.utils import ModeShapeCalculator
 from pymodal_surgical.video_processing.writer import VideoWriter
 from pymodal_surgical.modal_analysis import solver, deformation, depth, optical_flow
+from pymodal_surgical.modal_analysis.generative_refinement import GenerativeRefiner
 import numpy as np
 import torch
 from pathlib import Path
@@ -32,7 +33,11 @@ class VideoGenerator:
 
         video_writer_config = self._generate_video_writer_config(video_generator_config)
         self.video_writer = VideoWriter(video_writer_config)
-        
+
+        # Optional generative refinement after warping (disabled by default;
+        # falls back to the plain warped frame if unavailable).
+        self.refiner = GenerativeRefiner(config.get("generative_refinement"))
+
         
     def _sim_step(
         self,
@@ -93,6 +98,13 @@ class VideoGenerator:
 
             # print(displacement.shape, self.reference_frame.shape, self.mask.shape)
             frame = optical_flow.warp_flow(self.reference_frame, displacement.to(device), self.depth_map, self.mask)
+            frame = self.refiner.refine(
+                frame,
+                mask=self.mask,
+                depth=self.depth_map,
+                displacement=displacement,
+                modal_coordinates=modal_coordinate,
+            )
             frame = self._crop_display(frame, self.crop)
             frames.append(frame)
 
