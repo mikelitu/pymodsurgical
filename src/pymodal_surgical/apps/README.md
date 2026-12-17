@@ -7,7 +7,7 @@ This section refers to the different user applications available in this library
 To use the applications you will need some additional dependencies that are included in the [apps] dependencies. For this make sure to install them by calling:
 
 ```sh
-pip install ./dist/pymodal_surgical.0.1.0.tar.gz[apps]
+pip install "./dist/pymodal_surgical-0.1.0.tar.gz[apps]"
 ```
 
 This will install [pygame](https://www.pygame.org/news), necessary for *Interactive Demo* application, and [PySide6](https://pypi.org/project/PySide6/), necessary for *Video Analysis*.
@@ -27,17 +27,23 @@ You can check the source code at [video_analysis](video_analysis).
 
 ## Force Estimator
 
-This application estimates the constraint force needed to translate the pixel grid between two different frames or a frame sequence. It requires from two variables to execute:
+This application estimates the constraint force needed to translate the pixel grid between consecutive frames of a video. It reads a single *.json* configuration file with two entries:
 
-* **mode_shape_config**: This configuration contains the video path of the cyclic motion for the calculation of the mode shapes. If it already exists, the application will used the cached directory to calculate the forces. You can generate this config file using the *Video Analyser* application.
+* **mode_shape_config**: This configuration contains the video path of the cyclic motion for the calculation of the mode shapes. If the mode shapes were previously saved (`"save_mode_shapes": true`, default `false`) in `results/<video-name>/mode_shapes`, the application will use the cached directory to calculate the forces. You can generate this config file using the *Video Analyser* application.
 
-* **force_video_config**: This configuration contains the video to analyse, if it is not provided the applications will analyse the video from the mode shapes. We also define the directory to save the force grid, if the force is not simplified to a single weighted vector.
+* **force_estimation_config**: This configuration contains the video to analyse (`video_path`, `video_type`, `fps`) and:
+    * `mode`: `"simple"` (a single force vector averaged over the ROI per frame pair) or `"texture"` (a force vector for each pixel in the ROI).
+    * `start` / `end`: frame range to analyse (`end: 0` means the end of the video).
+    * `pixels` (optional): ROI as `[[row_start, row_end], [col_start, col_end]]`. If missing, the ROI is selected interactively on the first frame.
+    * `save_force` (optional, only in `"texture"` mode): directory where the force video is saved.
 
 The command will be:
 
 ```sh
-python -m pymodal_surgical.apps.force_estimator --mode-shape-config <mode-shape-config-dict> --force-video-config <force-video-config-dict>
+python -m pymodal_surgical.apps.force_estimator --config <path-to-config-file> [--start N] [--end N] [--output-dir results/forces] [--plot]
 ```
+
+The estimated forces are saved as a *.npy* file in `--output-dir`. `--plot` shows the normalized force over time and is only available in `"simple"` mode. See [examples/heart_beating_force.json](../../../examples/heart_beating_force.json) for an example configuration.
 
 You can check the source code at [force_estimator](force_estimator).
 

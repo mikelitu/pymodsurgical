@@ -11,12 +11,25 @@ This will generate a video for the given value of force on the entry `video_gene
 **Liver video**
 
 ```shell
-python pymodal_surgical.apps.video_generator --config examples/liver_video_generator.json 
+python -m pymodal_surgical.apps.video_generator --config examples/liver_video_generator.json
 ```
 
 **Heart beating video**
 
 ```shell
-python pymodal_surgical.apps.video_generator --config examples/heart_beating_generator.json
+python -m pymodal_surgical.apps.video_generator --config examples/heart_beating_generator.json
 ```
 
+Interactive Demo
+-------------------
+
+```shell
+python -m pymodal_surgical.apps.interactive_demo --config examples/liver_demo.json
+```
+
+Force Estimation
+-------------------
+
+```shell
+python -m pymodal_surgical.apps.force_estimator --config examples/heart_beating_force.json
+```

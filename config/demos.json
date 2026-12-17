@@ -1,18 +1,29 @@
 {
     "liver": {
-        "video_path": "videos/liver_stereo.avi",
-        "fps": 24,
+        "mode_shape_config": {
+            "video_path": "data/videos/liver_stereo.avi",
+            "fps": 24,
+            "video_type": "stereo",
+            "batch_size": 50,
+            "start": 0,
+            "end": 0,
+            "K": 16,
+            "filtering": {
+                "enabled": true,
+                "sigma": 4.0,
+                "size": 17
+            },
+            "masking": {
+                "enabled": true,
+                "mask": "data/mask/liver_stereo.png"
+            }
+        },
         "solver_time_step": 0.1,
-        "start": 0,
-        "end": 0,
-        "K": 16,
         "depth_model_type": "DPT_Large",
         "norm_scale": 20,
         "alpha_limit": 5.0,
         "force_scale": 0.35,
         "display_cropping": [30, 30],
-        "filtering": true,
-        "masking": true,
         "near": 0.05,
         "far": 0.95,
         "inverse": false,
@@ -21,38 +32,60 @@
     },
 
     "diaphragm": {
-        "video_path": "videos/capture1.avi",
-        "fps": 24,
+        "mode_shape_config": {
+            "video_path": "data/videos/capture1.avi",
+            "fps": 24,
+            "video_type": "mono",
+            "batch_size": 50,
+            "start": 0,
+            "end": 300,
+            "K": 16,
+            "filtering": {
+                "enabled": true,
+                "sigma": 3.0,
+                "size": 15
+            },
+            "masking": {
+                "enabled": true,
+                "mask": "data/mask/capture1.png"
+            }
+        },
         "solver_time_step": 0.1,
-        "start": 0,
-        "end": 300,
-        "K": 16,
         "depth_model_type": "DPT_Large",
         "norm_scale": 10,
         "alpha_limit": 5.0,
         "force_scale": 0.35,
         "display_cropping": [30, 30],
-        "filtering": true,
-        "masking": true,
         "near": 0.05,
         "far": 0.95,
         "inverse": true
     },
 
     "heart": {
-        "video_path": "videos/test_video.mp4",
-        "fps": 24,
+        "mode_shape_config": {
+            "video_path": "data/videos/test_video.mp4",
+            "fps": 24,
+            "video_type": "mono",
+            "batch_size": 50,
+            "start": 0,
+            "end": 0,
+            "K": 16,
+            "filtering": {
+                "enabled": true,
+                "sigma": 3.0,
+                "size": 15
+            },
+            "masking": {
+                "enabled": true,
+                "mask": "data/mask/test_video.png"
+            }
+        },
         "solver_time_step": 0.05,
-        "start": 0,
-        "end": 0,
-        "K": 16,
         "depth_model_type": "DPT_Large",
         "norm_scale": 30,
         "alpha_limit": 4.0,
         "force_scale": 0.35,
         "display_cropping": [30, 30],
-        "filtering": true,
-        "masking": true,
         "near": 0.0,
         "far": 1.0,
         "inverse": false,

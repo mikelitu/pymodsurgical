@@ -44,7 +44,8 @@ class ModeShapeCalculator():
             else:
                 self.mode_shapes, self.flows = self._calculate_mode_shapes(batch_size=batch_size, filter_config=config["filtering"])
             
-            if config["save_mode_shapes"]:
+            # Saving is opt-in: it writes to results/<video>/ and needs the depth model and a mask.
+            if config.get("save_mode_shapes", False):
                 self._save_complex_mode_shapes()
                 self._save_rgb_mode_shapes()
                 self._save_mode_target()
