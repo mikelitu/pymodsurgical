@@ -29,6 +29,21 @@
         "dt": 0.01,
         "mass": 10.0,
         "rayleigh_mass": 0.1,
-        "rayleigh_stiffness": 0.1 
+        "rayleigh_stiffness": 0.1
+    },
+
+    "generative_refinement": {
+        "enabled": false,
+        "weights_path": "data/weights/generative_refiner.pt",
+        "device": "auto",
+        "precision": "fp16",
+        "base_channels": 32,
+        "channel_multipliers": [1, 2, 4, 4],
+        "num_res_blocks": 4,
+        "modal_dim": 0,
+        "input_size": null,
+        "valid_strength": 0.15,
+        "outside_mask": "keep",
+        "depth_culled_as_holes": false
     }
 }
